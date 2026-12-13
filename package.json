@@ -1,0 +1,45 @@
+{
+	"name": "@matteym/mailflare-email-channels",
+	"version": "1.0.0",
+	"description": "Mailflare plugin: WhatsApp, Instagram, Messenger and Telegram conversations in the inbox, through the Vercel Chat SDK.",
+	"license": "AGPL-3.0-only",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"test": "tsx --test test/*.test.ts"
+	},
+	"mailflare": {
+		"id": "email-channels",
+		"name": "Messaging channels",
+		"description": "WhatsApp, Instagram, Messenger and Telegram conversations as mail threads, answered from the inbox or by the Assistant.",
+		"kind": "feature",
+		"repository": "matteym/email-channels",
+		"mailflare": ">=0.6.0",
+		"sdk": "^1.0.0",
+		"requires": {
+			"app-email": "^1.0.0"
+		},
+		"capabilities": [
+			"env"
+		]
+	},
+	"dependencies": {
+		"@chat-adapter/instagram": "4.48.0",
+		"@chat-adapter/messenger": "4.48.0",
+		"@chat-adapter/state-memory": "4.48.0",
+		"@chat-adapter/state-pg": "4.48.0",
+		"@chat-adapter/telegram": "4.48.0",
+		"@chat-adapter/whatsapp": "4.48.0",
+		"@mailflare/plugin-sdk": "*",
+		"chat": "4.48.0"
+	},
+	"peerDependencies": {
+		"zod": "*"
+	},
+	"devDependencies": {
+		"tsx": "^4.20.0"
+	}
+}
