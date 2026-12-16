@@ -1,0 +1,20 @@
+// Renovate for the Mailflare plugin: policy in matteym/finance-process renovate/default.json5.
+// An update here reaches the cluster only after a release of this plugin and the PR that bumps it
+// in finance-process server/k8s/mailflare/image/plugins.json (built and released by mailflare.yml).
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['local>matteym/finance-process//renovate/default.json5'],
+  rangeStrategy: 'pin',
+  packageRules: [
+    {
+      // the Chat SDK and its adapters are released together and must stay on one version
+      matchPackageNames: ['chat', '@chat-adapter/**'],
+      groupName: 'Chat SDK',
+    },
+    {
+      // provided by the Mailflare tree at build time, not by npm
+      matchPackageNames: ['@mailflare/plugin-sdk'],
+      enabled: false,
+    },
+  ],
+}
