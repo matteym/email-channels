@@ -8,8 +8,19 @@
   extends: [
     'config:recommended',
     ':dependencyDashboard',
-    'helpers:pinGitHubActionDigests',
     'customManagers:dockerfileVersions', // `# renovate: datasource=... depName=...` above an ARG/ENV
+  ],
+  // Workflow files belong to Dependabot (.github/dependabot.yml): the workflow token Renovate runs
+  // with may not change them. Renovate's own version lives in renovate/VERSION instead.
+  'github-actions': { enabled: false },
+  customManagers: [
+    {
+      customType: 'regex',
+      managerFilePatterns: ['/(^|/)renovate/VERSION$/'],
+      matchStrings: ['^(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$'],
+      datasourceTemplate: 'docker',
+      depNameTemplate: 'ghcr.io/renovatebot/renovate',
+    },
   ],
   timezone: 'Europe/Paris',
   // PRs open on Monday morning; security fixes are not held by the schedule.
@@ -45,7 +56,6 @@
       matchUpdateTypes: ['digest', 'pinDigest'],
       groupName: 'image digests',
     },
-    { matchManagers: ['github-actions'], groupName: 'GitHub Actions' },
     {
       // AFFiNE and Mailflare are patched forks: their own upstream workflows replay our changes on a
       // new release (affine-upstream.yml, mailflare-upstream.yml). Renovate must not bump them.
