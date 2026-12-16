@@ -1,0 +1,56 @@
+name: renovate
+# Self-hosted Renovate for this repo, nightly. Policy: renovate/default.json5 (contract:
+# renovate/CONTEXT.md). It opens PRs and keeps a dashboard issue; it never merges.
+# Token: the workflow's own token. It cannot change workflow files, so GitHub Actions versions are
+# left alone unless the optional secret RENOVATE_TOKEN (a PAT with Workflows) is set.
+# Copy of matteym/finance-process .github/workflows/renovate.yml.
+on:
+  schedule: [{ cron: "23 4 * * *" }]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Look up updates without opening PRs (lookup), or run for real (empty)
+        required: false
+        default: ""
+        type: choice
+        options: ["", lookup, full]
+      log_level:
+        required: false
+        default: info
+        type: choice
+        options: [info, debug]
+
+concurrency: { group: renovate, cancel-in-progress: false }
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+  checks: read
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Mode
+        env: { PAT: "${{ secrets.RENOVATE_TOKEN }}" }
+        run: |
+          if [ -z "$PAT" ]; then
+            # the workflow token may not write .github/workflows/*: skip that manager
+            echo 'RENOVATE_FORCE={"github-actions":{"enabled":false}}' >> "$GITHUB_ENV"
+          fi
+          # dry run only when asked: an empty RENOVATE_DRY_RUN is not a valid value
+          if [ -n "${{ inputs.dry_run }}" ]; then echo "RENOVATE_DRY_RUN=${{ inputs.dry_run }}" >> "$GITHUB_ENV"; fi
+
+      - uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
+        with:
+          token: ${{ secrets.RENOVATE_TOKEN || github.token }}
+          # renovate: datasource=docker depName=ghcr.io/renovatebot/renovate
+          renovate-version: 45.38.0
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          RENOVATE_GIT_AUTHOR: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          LOG_LEVEL: ${{ inputs.log_level || 'info' }}

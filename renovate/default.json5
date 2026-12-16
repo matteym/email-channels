@@ -1,0 +1,86 @@
+// GENERATED from matteym/finance-process renovate/default.json5 by _tools/renovate_sync.py: edit it there.
+// Shared Renovate policy for the repos that ship to the home server (finance-process, affine-finance,
+// email-channels). Each repo's renovate.json5 extends this file and only adds its own paths and groups.
+// Contract: renovate/CONTEXT.md. Goal: no update reaches the cluster before it has aged, been built
+// and been merged by a person; the deploy itself still health-checks, rolls back and dumps the database.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':dependencyDashboard',
+    'helpers:pinGitHubActionDigests',
+    'customManagers:dockerfileVersions', // `# renovate: datasource=... depName=...` above an ARG/ENV
+  ],
+  timezone: 'Europe/Paris',
+  // PRs open on Monday morning; security fixes are not held by the schedule.
+  schedule: ['* 0-8 * * 1'],
+  labels: ['dependencies'],
+  prConcurrentLimit: 6,
+  prHourlyLimit: 3,
+  // A person merges every PR: merging to main deploys.
+  automerge: false,
+  platformAutomerge: false,
+  // A release is offered only once it has aged: broken or pulled releases surface upstream first.
+  internalChecksFilter: 'strict',
+  minimumReleaseAge: '7 days',
+  // A release with no date (most non-Docker-Hub registries) stays pending: it is listed on the
+  // dashboard, where a tick opens its PR anyway.
+  minimumReleaseAgeBehaviour: 'timestamp-required',
+  rebaseWhen: 'conflicted',
+  dependencyDashboard: { title: 'Renovate: dependency dashboard' },
+  vulnerabilityAlerts: { labels: ['security'], minimumReleaseAge: null, schedule: ['at any time'] },
+  packageRules: [
+    { matchUpdateTypes: ['patch', 'digest'], minimumReleaseAge: '3 days' },
+    // Pinning a digest is no new release (and has no release date to age): never held.
+    { matchUpdateTypes: ['pin', 'pinDigest'], minimumReleaseAge: null },
+    {
+      // Majors wait two weeks and need a tick on the dashboard before any PR exists.
+      matchUpdateTypes: ['major'],
+      minimumReleaseAge: '14 days',
+      dependencyDashboardApproval: true,
+      labels: ['dependencies', 'major'],
+    },
+    {
+      // Floating tags (postgres:15, alpine:3.21...) move by digest: one weekly PR for all of them.
+      matchUpdateTypes: ['digest', 'pinDigest'],
+      groupName: 'image digests',
+    },
+    { matchManagers: ['github-actions'], groupName: 'GitHub Actions' },
+    {
+      // AFFiNE and Mailflare are patched forks: their own upstream workflows replay our changes on a
+      // new release (affine-upstream.yml, mailflare-upstream.yml). Renovate must not bump them.
+      matchPackageNames: ['ghcr.io/toeverything/affine', 'toeverything/AFFiNE', 'hieunc229/mailflare', 'coworkinc/mailflare'],
+      enabled: false,
+    },
+    {
+      // Node's major follows upstream AFFiNE (its engines field), never on its own.
+      matchPackageNames: ['node', 'docker.io/node'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      // A Postgres major cannot read the previous major's data directory: it is a migration
+      // (dump and restore, or pg_upgrade), done by hand, never a tag bump.
+      matchPackageNames: ['postgres', 'docker.io/postgres', '/^(docker\\.io/)?pgvector/pgvector$/', '/cloudnative-pg/postgresql/'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      // LiteLLM ships several release lines a week and breaks routing config often: only its
+      // `v1.2.3` releases (no -stable/-nightly/-dev), aged two weeks. Tracked through its GitHub
+      // releases (dated, with notes), not GHCR, which has no release dates: see the next rule.
+      matchPackageNames: ['BerriAI/litellm'],
+      versioning: 'regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
+      minimumReleaseAge: '14 days',
+      groupName: 'LiteLLM',
+      prPriority: 5,
+    },
+    {
+      // the image tag follows BerriAI/litellm above (a `# renovate:` line over its ARG/variable)
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/berriai/litellm'],
+      enabled: false,
+    },
+    { matchPackageNames: ['/^penpotapp//'], groupName: 'Penpot' },
+  ],
+}

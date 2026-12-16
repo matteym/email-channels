@@ -1,9 +1,10 @@
-// Renovate for the Mailflare plugin: policy in matteym/finance-process renovate/default.json5.
+// Renovate for the Mailflare plugin: policy in renovate/default.json5, a copy generated from
+// matteym/finance-process (_tools/renovate_sync.py), since this repo's workflow token cannot read it.
 // An update here reaches the cluster only after a release of this plugin and the PR that bumps it
 // in finance-process server/k8s/mailflare/image/plugins.json (built and released by mailflare.yml).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['local>matteym/finance-process//renovate/default.json5'],
+  extends: ['local>matteym/email-channels//renovate/default.json5'],
   rangeStrategy: 'pin',
   packageRules: [
     {
