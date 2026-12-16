@@ -37,8 +37,9 @@ jobs:
         env: { PAT: "${{ secrets.RENOVATE_TOKEN }}" }
         run: |
           if [ -z "$PAT" ]; then
-            # the workflow token may not write .github/workflows/*: skip that manager
-            echo 'RENOVATE_FORCE={"github-actions":{"enabled":false}}' >> "$GITHUB_ENV"
+            # the workflow token may not write .github/workflows/*: leave those files alone
+            # (a packageRule is appended to the repo's; forcing the manager would drop its file patterns)
+            echo 'RENOVATE_FORCE={"packageRules":[{"matchFileNames":[".github/workflows/**"],"enabled":false}]}' >> "$GITHUB_ENV"
           fi
           # dry run only when asked: an empty RENOVATE_DRY_RUN is not a valid value
           if [ -n "${{ inputs.dry_run }}" ]; then echo "RENOVATE_DRY_RUN=${{ inputs.dry_run }}" >> "$GITHUB_ENV"; fi
