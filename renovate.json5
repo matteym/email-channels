@@ -5,17 +5,14 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['local>matteym/email-channels//renovate/default.json5'],
+  // provided by the Mailflare tree at build time, not by npm: never looked up
+  ignoreDeps: ['@mailflare/plugin-sdk'],
   rangeStrategy: 'pin',
   packageRules: [
     {
       // the Chat SDK and its adapters are released together and must stay on one version
       matchPackageNames: ['chat', '@chat-adapter/**'],
       groupName: 'Chat SDK',
-    },
-    {
-      // provided by the Mailflare tree at build time, not by npm
-      matchPackageNames: ['@mailflare/plugin-sdk'],
-      enabled: false,
     },
   ],
 }
