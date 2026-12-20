@@ -77,9 +77,9 @@
     },
     {
       // LiteLLM ships several release lines a week and breaks routing config often: only its
-      // `v1.2.3` releases (no -stable/-nightly/-dev), aged two weeks. Tracked through its GitHub
-      // releases (dated, with notes), not GHCR, which has no release dates: see the next rule.
-      matchPackageNames: ['BerriAI/litellm'],
+      // `v1.2.3` releases (no -stable/-nightly/-dev), aged two weeks. The
+      // cluster's image has no release date (GHCR): it waits on the dashboard, where a tick opens its PR.
+      matchPackageNames: ['BerriAI/litellm', 'ghcr.io/berriai/litellm-non_root'],
       versioning: 'regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
       minimumReleaseAge: '14 days',
       groupName: 'LiteLLM',
