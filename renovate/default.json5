@@ -1,8 +1,8 @@
 // GENERATED from matteym/finance-process renovate/default.json5 by _tools/renovate_sync.py: edit it there.
 // Shared Renovate policy for the repos that ship to the home server (finance-process, affine-finance,
 // email-channels). Each repo's renovate.json5 extends this file and only adds its own paths and groups.
-// Contract: renovate/CONTEXT.md. Goal: no update reaches the cluster before it has aged, been built
-// and been merged by a person; the deploy itself still health-checks, rolls back and dumps the database.
+// Contract: renovate/CONTEXT.md. Goal: no update reaches the cluster before it has aged and been checked;
+// the factory merges, watches and undoes what it can put back as it was, a person merges the rest.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
@@ -22,13 +22,14 @@
       depNameTemplate: 'ghcr.io/renovatebot/renovate',
     },
   ],
-  timezone: 'Europe/Paris',
-  // PRs open on Monday morning; security fixes are not held by the schedule.
-  schedule: ['* 0-8 * * 1'],
+  // No schedule: GitHub starts a nightly run hours late (11:00 to 15:00 for 4:23 UTC), so with the window
+  // there was (Monday before 9:00) no PR ever opened, from 2026-12-16 to 2026-12-30.
   labels: ['dependencies'],
-  prConcurrentLimit: 6,
-  prHourlyLimit: 3,
-  // A person merges every PR: merging to main deploys.
+  // Wide: PRs that wait for a person must not hold back those the factory merges. One run a day: an
+  // hourly limit would be a daily one.
+  prConcurrentLimit: 20,
+  prHourlyLimit: 0,
+  // Never by Renovate, which watches nothing: merging to main deploys.
   automerge: false,
   platformAutomerge: false,
   // A release is offered only once it has aged: broken or pulled releases surface upstream first.
@@ -39,7 +40,7 @@
   minimumReleaseAgeBehaviour: 'timestamp-required',
   rebaseWhen: 'conflicted',
   dependencyDashboard: { title: 'Renovate: dependency dashboard' },
-  vulnerabilityAlerts: { labels: ['security'], minimumReleaseAge: null, schedule: ['at any time'] },
+  vulnerabilityAlerts: { labels: ['security'], minimumReleaseAge: null },
   packageRules: [
     { matchUpdateTypes: ['patch', 'digest'], minimumReleaseAge: '3 days' },
     // Pinning a digest is no new release (and has no release date to age): never held.
@@ -52,7 +53,7 @@
       labels: ['dependencies', 'major'],
     },
     {
-      // Floating tags (postgres:15, alpine:3.21...) move by digest: one weekly PR for all of them.
+      // Floating tags (postgres:15, alpine:3.21...) move by digest: one PR for all of them.
       matchUpdateTypes: ['digest', 'pinDigest'],
       groupName: 'image digests',
     },
