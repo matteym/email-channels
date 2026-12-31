@@ -27,14 +27,14 @@
 		]
 	},
 	"dependencies": {
-		"@chat-adapter/instagram": "4.48.0",
-		"@chat-adapter/messenger": "4.48.0",
-		"@chat-adapter/state-memory": "4.48.0",
-		"@chat-adapter/state-pg": "4.48.0",
-		"@chat-adapter/telegram": "4.48.0",
-		"@chat-adapter/whatsapp": "4.48.0",
+		"@chat-adapter/instagram": "4.49.0",
+		"@chat-adapter/messenger": "4.49.0",
+		"@chat-adapter/state-memory": "4.49.0",
+		"@chat-adapter/state-pg": "4.49.0",
+		"@chat-adapter/telegram": "4.49.0",
+		"@chat-adapter/whatsapp": "4.49.0",
 		"@mailflare/plugin-sdk": "*",
-		"chat": "4.48.0"
+		"chat": "4.49.0"
 	},
 	"peerDependencies": {
 		"zod": "*"
